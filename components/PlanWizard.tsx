@@ -656,34 +656,56 @@ export default function PlanWizard({
           <p className="text-xs text-muted">No outside-super savings recorded — you can add them anytime.</p>
         )}
         {outsideMode === "yes" && (
-          <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
-            <Field
-              label="Current outside-super investments"
-              value={draft.outsideSuper}
-              onChange={(v) => patch({ outsideSuper: v })}
-              min={0}
-              max={5_000_000}
-              step={1000}
-              prefix="$"
-            />
-            <Field
-              label="Added each year (while working)"
-              value={draft.annualOutsideSavings}
-              onChange={(v) => patch({ annualOutsideSavings: v })}
-              min={0}
-              max={200_000}
-              step={500}
-              prefix="$"
-            />
-          </div>
-        )}
-        {outsideMode === "yes" && (
-          <p className="rounded-lg border border-line bg-panel-2 px-3 py-2 text-xs leading-relaxed text-muted">
-            <span aria-hidden>📈</span> This <strong className="text-slate-200">grows at {draft.outsideReturn ?? draft.investmentReturn}% a year</strong> (your
-            investment return) — ideal for index funds. Dividends are taxed each year at your marginal rate; capital growth is
-            deferred and taxed only when units are sold, with the 50% CGT discount. Hold it differently (say, more as cash)?
-            Set a separate outside-super return in the <strong className="text-slate-200">Assumptions</strong> step.
-          </p>
+          <>
+            <div className="grid grid-cols-1 gap-x-5 gap-y-5 sm:grid-cols-2">
+              <Field
+                label="Current outside-super investments"
+                value={draft.outsideSuper}
+                onChange={(v) => patch({ outsideSuper: v })}
+                min={0}
+                max={5_000_000}
+                step={1000}
+                prefix="$"
+              />
+              <Field
+                label="Added each year (while working)"
+                value={draft.annualOutsideSavings}
+                onChange={(v) => patch({ annualOutsideSavings: v })}
+                min={0}
+                max={200_000}
+                step={500}
+                prefix="$"
+              />
+              <Field
+                label="Growth rate"
+                value={draft.outsideReturn ?? draft.investmentReturn}
+                onChange={(v) => patch({ outsideReturn: v })}
+                min={0}
+                max={12}
+                step={0.1}
+                suffix="%"
+                hint="Expected return on this money — defaults to your investment return, ideal for index funds. Lower it if you hold it more conservatively, or near 0 for cash."
+              />
+            </div>
+            <p className="rounded-lg border border-line bg-panel-2 px-3 py-2 text-xs leading-relaxed text-muted">
+              <span aria-hidden>📈</span> This money <strong className="text-slate-200">grows at the rate above</strong> each year. Dividends are
+              taxed each year at your marginal rate; capital growth is deferred and taxed only when units are sold, with the 50%
+              CGT discount.
+              {draft.outsideReturn != null && draft.outsideReturn !== draft.investmentReturn && (
+                <>
+                  {" "}
+                  <button
+                    type="button"
+                    onClick={() => patch({ outsideReturn: undefined })}
+                    className="font-medium text-accent hover:underline"
+                  >
+                    Reset to your {draft.investmentReturn}% investment return
+                  </button>
+                  .
+                </>
+              )}
+            </p>
+          </>
         )}
         {outsideMode === "yes" && householdRetireAxis > savingsMinAge && (
           <SavingsChangesEditor
@@ -1102,19 +1124,18 @@ export default function PlanWizard({
           );
         })()}
         {(() => {
-          const oReturn = draft.outsideReturn ?? draft.investmentReturn;
           const oVol = draft.outsideVolatility ?? draft.returnVolatility;
-          const differs = draft.outsideReturn != null || draft.outsideVolatility != null;
+          const differs = draft.outsideVolatility != null;
           return (
             <div className="space-y-4 rounded-xl border border-line bg-panel-2 p-4">
               <div className="flex items-center justify-between">
                 <div className="text-xs font-semibold uppercase tracking-wide text-muted">
-                  Outside-super investments (advanced)
+                  Outside-super volatility (advanced)
                 </div>
                 {differs && (
                   <button
                     type="button"
-                    onClick={() => patch({ outsideReturn: undefined, outsideVolatility: undefined })}
+                    onClick={() => patch({ outsideVolatility: undefined })}
                     className="text-[11px] font-medium text-accent hover:underline"
                   >
                     Reset to super
@@ -1122,20 +1143,9 @@ export default function PlanWizard({
                 )}
               </div>
               <p className="text-xs text-muted">
-                By default your outside-super money grows at the same return as your super.
-                Set these if you hold it differently — e.g. more conservatively, or as cash
-                (a low return with low volatility).
+                How much your outside-super pool swings year to year (used for the likelihood). Set
+                near 0 if it&apos;s cash. Its <strong className="text-slate-200">return</strong> is set on the Savings step.
               </p>
-              <Field
-                label="Outside-super return"
-                value={oReturn}
-                onChange={(v) => patch({ outsideReturn: v })}
-                min={0}
-                max={12}
-                step={0.1}
-                suffix="%"
-                hint="Nominal return on money outside super. No super fee applies. Dividends are taxed each year at your marginal rate; capital growth is deferred and taxed only when sold (with the 50% CGT discount)."
-              />
               <Field
                 label="Outside-super volatility"
                 value={oVol}
