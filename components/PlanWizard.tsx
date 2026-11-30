@@ -677,6 +677,14 @@ export default function PlanWizard({
             />
           </div>
         )}
+        {outsideMode === "yes" && (
+          <p className="rounded-lg border border-line bg-panel-2 px-3 py-2 text-xs leading-relaxed text-muted">
+            <span aria-hidden>📈</span> This <strong className="text-slate-200">grows at {draft.outsideReturn ?? draft.investmentReturn}% a year</strong> (your
+            investment return) — ideal for index funds. Dividends are taxed each year at your marginal rate; capital growth is
+            deferred and taxed only when units are sold, with the 50% CGT discount. Hold it differently (say, more as cash)?
+            Set a separate outside-super return in the <strong className="text-slate-200">Assumptions</strong> step.
+          </p>
+        )}
         {outsideMode === "yes" && householdRetireAxis > savingsMinAge && (
           <SavingsChangesEditor
             changes={draft.savingsChanges ?? []}
